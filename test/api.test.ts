@@ -221,4 +221,20 @@ describe('HTTP API', () => {
       await request(server).get('/projects/not-a-uuid').set(auth(ownerA)).expect(400);
     });
   });
+
+  describe('timestamps', () => {
+    // Guards the TimeZone=UTC pin in PrismaService: on a non-UTC server,
+    // @prisma/adapter-pg would otherwise shift timestamptz by the zone offset.
+    it('round-trips created_at correctly whatever the server TimeZone is', async () => {
+      const res = await request(server).post('/projects').set(auth(ownerA)).send({ name: 'Clock check' }).expect(201);
+      const body = res.body as { id: string; createdAt: string };
+      const apiMs = Date.parse(body.createdAt);
+      const { rows } = await owner.query<{ ms: string }>(
+        'select (extract(epoch from created_at) * 1000)::bigint::text as ms from projects where id = $1',
+        [body.id],
+      );
+      assert.ok(Math.abs(apiMs - Date.now()) < 60_000, `API createdAt ${body.createdAt} is far from now`);
+      assert.ok(Math.abs(apiMs - Number(rows[0]?.ms)) < 1_000, 'API and SQL disagree on created_at');
+    });
+  });
 });

@@ -92,8 +92,8 @@ Requirements: Node.js 24 or newer and PostgreSQL 18 (`initdb`, `pg_ctl` and `psq
 npm ci
 cp .env.example .env
 
-# Throwaway local Postgres. TZ=UTC: see "Known issues" below.
-TZ=UTC initdb -D .pgdata -U postgres --auth=trust
+# Throwaway local Postgres.
+initdb -D .pgdata -U postgres --auth=trust
 pg_ctl -D .pgdata -o "-p 55432" -l .pgdata/postgres.log -w start
 
 # Roles and databases (as the superuser), then schema and seed (as the owner).
@@ -170,7 +170,7 @@ See `.env.example`. The API reads `DATABASE_URL`, `JWT_SECRET` (at least 32 char
 
 ## Known issues
 
-- **Use a Postgres server in UTC.** When the server's `TimeZone` is not UTC, Prisma through `@prisma/adapter-pg` shifts `timestamptz` values by the zone offset: rows written by the API are stored offset from the true time, and rows written in SQL read back offset. Homebrew's `initdb` takes the machine's zone by default, which is why the quickstart sets `TZ=UTC`. The official Docker image and CI already use UTC.
+- **Session time zone is pinned to UTC.** `@prisma/adapter-pg` shifts `timestamptz` values by the server's `TimeZone` offset when it is not UTC, so `PrismaService` connects with `-c TimeZone=UTC`. A test in `test/api.test.ts` checks `created_at` round-trips correctly; it fails without the pin on a non-UTC server (verified against an Asia/Bangkok cluster).
 
 ## License
 
