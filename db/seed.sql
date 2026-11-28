@@ -1,5 +1,5 @@
--- Development seed data. Run as the owner role (bypasses RLS as table owner):
---   psql "$MIGRATION_DATABASE_URL" -f db/seed.sql
+-- Development seed data. Runs as the owner role (bypasses RLS as table owner)
+-- via `npm run db:seed`, which uses MIGRATION_DATABASE_URL from prisma.config.ts.
 -- Fixed UUIDs so the README's curl examples work as written.
 
 BEGIN;

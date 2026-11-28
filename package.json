@@ -16,7 +16,7 @@
     "generate": "prisma generate",
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate deploy",
-    "db:seed": "psql \"$MIGRATION_DATABASE_URL\" -v ON_ERROR_STOP=1 -f db/seed.sql",
+    "db:seed": "prisma db execute --file db/seed.sql",
     "test": "tsc && node --env-file-if-exists=.env --test --test-concurrency=1 \"dist/test/**/*.test.js\""
   },
   "dependencies": {
@@ -45,6 +45,7 @@
     "typescript-eslint": "8.74.0"
   },
   "allowScripts": {
-    "@prisma/engines@7.10.1": true
+    "@prisma/engines@7.10.1": true,
+    "prisma@7.10.1": true
   }
 }
